@@ -1,0 +1,160 @@
+openapi: 3.0.0
+info:
+  title: Pismo Account & Transaction API
+  description: API for managing customer accounts and transactions.
+  version: 1.0.0
+
+paths:
+  /accounts:
+    post:
+      summary: Create a new account
+      operationId: createAccount
+      requestBody:
+        description: Account document number
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountRequest'
+      responses:
+        '201':
+          description: Account created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          description: Invalid request (e.g., missing document number)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /accounts/{accountId}:
+    get:
+      summary: Get account by ID
+      operationId: getAccountById
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          description: The ID of the account to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          description: Invalid ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /transactions:
+    post:
+      summary: Create a new transaction
+      operationId: createTransaction
+      requestBody:
+        description: Transaction details
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTransactionRequest'
+      responses:
+        '201':
+          description: Transaction created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          description: Invalid request (e.g., account not found, invalid amount)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CreateAccountRequest:
+      type: object
+      properties:
+        document_number:
+          type: string
+          example: "12345678900"
+      required:
+        - document_number
+
+    Account:
+      type: object
+      properties:
+        account_id:
+          type: integer
+          format: int64
+          example: 1
+        document_number:
+          type: string
+          example: "12345678900"
+
+    CreateTransactionRequest:
+      type: object
+      properties:
+        account_id:
+          type: integer
+          format: int64
+          example: 1
+        operation_type_id:
+          type: integer
+          example: 4
+        amount:
+          type: number
+          format: double
+          example: 123.45
+      required:
+        - account_id
+        - operation_type_id
+        - amount
+
+    Transaction:
+      type: object
+      properties:
+        transaction_id:
+          type: integer
+          format: int64
+          example: 101
+        account_id:
+          type: integer
+          format: int64
+          example: 1
+        operation_type_id:
+          type: integer
+          example: 4
+        amount:
+          type: number
+          format: double
+          description: "The amount stored (positive for payments, negative for withdrawals/purchases)"
+          example: 123.45
+        event_date:
+          type: string
+          format: date-time
+          example: "2025-10-31T10:00:00.000Z"
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Account not found with ID: 99"

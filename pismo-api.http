@@ -1,0 +1,64 @@
+### Pismo Code Assessment API Tests
+### Variables
+@baseUrl = http://localhost:8080
+@documentNumber = 12345678900
+@createdAccountId = 1
+
+# @name createAccount
+POST {{baseUrl}}/accounts
+Content-Type: application/json
+
+{
+  "document_number": "{{documentNumber}}"
+}
+
+> {%
+    client.global.set("createdAccountId", response.body.account_id);
+%}
+
+### ===============================================
+### 2. Get Account
+### ===============================================
+# @name getAccount
+GET {{baseUrl}}/accounts/{{createdAccountId}}
+Accept: application/json
+
+
+### ===============================================
+### 3. Create Transaction (PAYMENT)
+### ===============================================
+# @name createPaymentTransaction
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "account_id": {{createdAccountId}},
+  "operation_type_id": 4,
+  "amount": 123.45
+}
+
+### ===============================================
+### 4. Create Transaction (PURCHASE)
+### ===============================================
+# @name createPurchaseTransaction
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "account_id": {{createdAccountId}},
+  "operation_type_id": 1,
+  "amount": 50.00
+}
+
+### ===============================================
+### 5. Create Transaction (WITHDRAWAL)
+### ===============================================
+# @name createWithdrawalTransaction
+POST {{baseUrl}}/transactions
+Content-Type: application/json
+
+{
+  "account_id": {{createdAccountId}},
+  "operation_type_id": 3,
+  "amount": 75.25
+}

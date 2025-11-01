@@ -1,0 +1,12 @@
+{
+  "http": {
+    "port": 8080
+  },
+  "db": {
+    "url": "jdbc:h2:mem:pismo;DATABASE_TO_UPPER=FALSE;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
+    "driver_class": "org.h2.Driver",
+    "user": "sa",
+    "password": "",
+    "max_pool_size": 16
+  }
+}
